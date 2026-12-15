@@ -1,298 +1,610 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#142033">
-<title>Mobile HRV Analyzer</title>
-<!-- SheetJS creates a real .xlsx workbook. The app's recording and local storage do not require a cloud account. -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>PPG HRV Analyzer</title>
+
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
 <style>
-:root{--bg:#f2f5fa;--card:#fff;--ink:#172338;--muted:#64748b;--accent:#c92e49;--line:#e4eaf2;--green:#16845b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}
-main{max-width:760px;margin:auto;padding:14px 13px 40px}
-header{background:#142033;color:white;padding:20px 18px;border-radius:18px;margin:3px 0 14px}
-header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#cbd5e1;font-size:13px;line-height:1.45}
-.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0;box-shadow:0 3px 14px #17233808}
-h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:4px 0}
-input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}
-button{border:0;border-radius:10px;padding:12px 13px;font:inherit;font-weight:750;cursor:pointer}
-button:disabled{opacity:.45;cursor:not-allowed}.primary{width:100%;margin-top:12px;background:var(--accent);color:white}
-.secondary{background:#e9eef6;color:#243248}.green{background:#e2f5ec;color:#126344}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
-.statusline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0}
-.pill{border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;background:#edf1f6;color:#475569}
-.good{background:#dcfce7;color:#166534}.fair{background:#fef3c7;color:#92400e}.poor{background:#fee2e2;color:#991b1b}
-#video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-canvas{display:block;width:100%;height:150px;background:#101827;border-radius:10px}
-.metricgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.metric{background:#f7f9fc;border:1px solid var(--line);border-radius:11px;padding:11px}
-.metric .name{font-size:12px;color:var(--muted)}.metric .val{font-size:19px;font-weight:800;margin-top:4px;color:#b4233b}
-.record{border:1px solid var(--line);border-radius:11px;padding:11px;margin:8px 0}
-.record strong{display:block}.record small{color:var(--muted)}
-.note{font-size:12px;line-height:1.5;color:var(--muted)}
-#timer{font-weight:800;font-size:22px;text-align:center;margin:8px}
-#message{font-size:13px;line-height:1.45;color:#334155;min-height:18px}
-@media(max-width:390px){.grid{grid-template-columns:1fr}.metricgrid{grid-template-columns:1fr 1fr}}
+*{box-sizing:border-box}
+body{
+ margin:0;padding:16px;
+ background:#101827;color:#fff;
+ font-family:Arial,sans-serif;
+}
+header{text-align:center;color:#45d6b0}
+header p{color:#aab8ca;font-size:13px}
+.card{
+ background:#1d2a3c;border-radius:14px;
+ padding:16px;margin:14px 0;
+}
+h3{margin-top:0;color:#45d6b0}
+input,button{
+ width:100%;padding:13px;margin:6px 0;
+ border-radius:8px;border:0;font-size:15px;
+}
+input{background:#fff;color:#111}
+button{
+ background:#19a98b;color:#fff;
+ font-weight:bold;cursor:pointer;
+}
+button.secondary{background:#40516b}
+button:disabled{opacity:.45}
+canvas{
+ width:100%;height:150px;
+ background:#07111e;border-radius:8px;
+}
+video{display:none}
+.value{font-size:27px;color:#45d6b0}
+.small{font-size:12px;color:#aab8ca}
+.status{font-weight:bold;color:#f6c65b}
+table{width:100%;border-collapse:collapse}
+td,th{
+ text-align:left;padding:10px 5px;
+ border-bottom:1px solid #40516b;
+ font-size:14px;
+}
+footer{text-align:center;color:#8291a5;font-size:11px}
 </style>
 </head>
+
 <body>
-<main>
+
 <header>
-<h1>♥ Mobile HRV Analyzer</h1>
-<p>Camera-based PPG pulse recording · 2-minute session · participant-wise local records</p>
+<h2>PPG HRV ANALYZER</h2>
+<p>Camera-based Pulse Rate Variability Analysis</p>
 </header>
 
-<section class="card">
-<h2>Participant details</h2>
-<div class="grid">
-<div><label for="pid">Participant ID *</label><input id="pid" autocomplete="off" placeholder="e.g. P001"></div>
-<div><label for="age">Age (optional)</label><input id="age" type="number" min="1" max="120" placeholder="Age"></div>
+<div class="card">
+<h3>Participant Registration</h3>
+<input id="pid" placeholder="Participant ID">
+<input id="pname" placeholder="Participant Name">
+<input id="age" type="number" placeholder="Age">
+<select id="sex" style="width:100%;padding:12px;border-radius:8px">
+<option value="">Select sex</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+<button onclick="saveParticipant()">SAVE PARTICIPANT</button>
 </div>
-<label for="notes">Notes (optional)</label><input id="notes" placeholder="Session notes">
-<div class="statusline"><span class="pill" id="cameraStatus">Camera not started</span><span class="pill" id="quality">Signal: --</span></div>
-<div id="timer">02:00</div>
+
+<div class="card">
+<h3>PPG Measurement</h3>
 <video id="video" autoplay playsinline muted></video>
-<canvas id="ppgCanvas" width="600" height="150" aria-label="Live PPG waveform"></canvas>
-<div class="actions">
-<button class="primary" id="startBtn">Start 2-minute recording</button>
-<button class="secondary" id="stopBtn" disabled>Stop recording</button>
+<canvas id="wave" width="600" height="150"></canvas>
+
+<p>Signal quality: <span id="quality" class="status">Not started</span></p>
+<p>Accepted beats: <span id="beatCount">0</span> / 300</p>
+<p>Clean intervals: <span id="cleanCount">0</span></p>
+<p>Heart rate: <span class="value" id="liveHR">--</span> BPM</p>
+
+<button id="startBtn" onclick="startPPG()">START 300-BEAT MODE</button>
+<button class="secondary" onclick="stopPPG()">STOP MEASUREMENT</button>
+<p class="small">
+Place your fingertip gently over the rear camera and flashlight.
+Keep your finger still. Do not press too hard.
+</p>
 </div>
-<p id="message">Enter a participant ID. Place the fingertip gently over the rear camera and flash after starting. Keep still and avoid pressing hard.</p>
-</section>
 
-<section class="card">
-<h2>Live pulse interval graph</h2>
-<canvas id="rrCanvas" width="600" height="150" aria-label="Pulse interval graph"></canvas>
-<p class="note">Each point is a detected pulse-to-pulse interval (PPI) in milliseconds. This is not an ECG R–R trace.</p>
-</section>
-
-<section class="card">
-<h2>Calculated results</h2>
-<div class="metricgrid">
-<div class="metric"><div class="name">Mean RR / PPI</div><div class="val" id="meanRR">--</div></div>
-<div class="metric"><div class="name">SDNN</div><div class="val" id="sdnn">--</div></div>
-<div class="metric"><div class="name">RMSSD</div><div class="val" id="rmssd">--</div></div>
-<div class="metric"><div class="name">pNN50</div><div class="val" id="pnn50">--</div></div>
-<div class="metric"><div class="name">MxDMn</div><div class="val" id="mxdmn">--</div></div>
-<div class="metric"><div class="name">Mo (Moda)</div><div class="val" id="mo">--</div></div>
-<div class="metric"><div class="name">Heart rate</div><div class="val" id="hr">--</div></div>
-<div class="metric"><div class="name">Valid intervals</div><div class="val" id="nIntervals">--</div></div>
+<div class="card">
+<h3>Pulse Interval Graph</h3>
+<canvas id="rrGraph" width="600" height="150"></canvas>
 </div>
-<p class="note">Mo is estimated using 50 ms histogram bins. These are exploratory camera-PPG indices; do not interpret them as validated ECG-derived HRV.</p>
-</section>
 
-<section class="card">
-<h2>Participant records (saved on this phone)</h2>
-<div class="actions">
-<button class="green" id="exportBtn">Export all participants to Excel</button>
-<button class="secondary" id="backupBtn">Download local backup</button>
+<div class="card">
+<h3>Automatic HRV Results</h3>
+<table>
+<tbody id="results">
+<tr><td>Mean RR / PPI</td><td>--</td></tr>
+<tr><td>SDNN</td><td>--</td></tr>
+<tr><td>RMSSD</td><td>--</td></tr>
+<tr><td>pNN50</td><td>--</td></tr>
+<tr><td>MxDMn</td><td>--</td></tr>
+<tr><td>MODA</td><td>--</td></tr>
+<tr><td>Heart Rate</td><td>--</td></tr>
+</tbody>
+</table>
+<button onclick="saveResults()">SAVE RESULTS</button>
 </div>
-<div id="records"><p class="note">No saved participants yet.</p></div>
-<p class="note">Data is stored in this browser on this device using IndexedDB. Keep an exported backup before clearing browser data, changing phones, or uninstalling the browser.</p>
-</section>
 
-<section class="card">
-<h2>Research and safety note</h2>
-<p class="note">A phone camera measures peripheral pulse-to-pulse intervals (PPI), not ECG R–R intervals. Camera frame rate, motion, finger pressure, skin temperature, ambient light and pulse-wave morphology can affect timing. The simple signal-processing method in this prototype is not clinically validated and should not be used for diagnosis or treatment decisions. Validate against simultaneous ECG and a prespecified HRV protocol before research use.</p>
-</section>
-</main>
+<div class="card">
+<h3>Participant Records</h3>
+<div id="records">Loading...</div>
+<button onclick="exportExcel()">EXPORT EXCEL REPORT</button>
+</div>
+
+<footer>
+PPG-derived PRV research prototype | Local browser storage
+</footer>
 
 <script>
-"use strict";
-const DB_NAME="MobileHRVLocalDB", STORE="participants";
-let db=null,stream=null,track=null,recording=false,raf=0,startedAt=0,lastFrame=0,timerHandle=0;
-let samples=[],pulseTimes=[],intervals=[],lastAcceptedPeak=-Infinity;
 const $=id=>document.getElementById(id);
-const video=$("video"), ppg=$("ppgCanvas"), pctx=ppg.getContext("2d"), rrCanvas=$("rrCanvas"), rctx=rrCanvas.getContext("2d");
-const DURATION_MS=120000, SAMPLE_MS=50;
 
-function openDB(){
+let db,stream,track,raf;
+let running=false;
+let samples=[];
+let beats=[];
+let intervals=[];
+let lastPeak=0;
+let lastSample=0;
+let previousValue=null;
+let currentResult=null;
+let candidate=null;
+let candidateStart=0;
+
+const video=$("video");
+const wave=$("wave");
+const wc=wave.getContext("2d");
+const rc=$("rrGraph").getContext("2d");
+
+// LOCAL DATABASE
+function openDatabase(){
  return new Promise((resolve,reject)=>{
-  const req=indexedDB.open(DB_NAME,1);
-  req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:"id",autoIncrement:true});};
-  req.onsuccess=()=>{db=req.result;resolve(db);};req.onerror=()=>reject(req.error);
+  const request=indexedDB.open("PPG_HRV_GITHUB",1);
+  request.onupgradeneeded=e=>{
+   const d=e.target.result;
+   d.createObjectStore("participants",{keyPath:"id"});
+   d.createObjectStore("results",{keyPath:"recordId"});
+  };
+  request.onsuccess=e=>resolve(e.target.result);
+  request.onerror=()=>reject(request.error);
  });
 }
-function dbAll(){return new Promise((resolve,reject)=>{const q=db.transaction(STORE,"readonly").objectStore(STORE).getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error);});}
-function dbAdd(row){return new Promise((resolve,reject)=>{const q=db.transaction(STORE,"readwrite").objectStore(STORE).add(row);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
-function dbDelete(id){return new Promise((resolve,reject)=>{const q=db.transaction(STORE,"readwrite").objectStore(STORE).delete(id);q.onsuccess=()=>resolve();q.onerror=()=>reject(q.error);});}
 
-function drawGrid(ctx,w,h){
- ctx.clearRect(0,0,w,h);ctx.fillStyle="#101827";ctx.fillRect(0,0,w,h);
- ctx.strokeStyle="#26364d";ctx.lineWidth=1;
- for(let x=0;x<w;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
- for(let y=0;y<h;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+openDatabase().then(d=>{
+ db=d;
+ refreshRecords();
+}).catch(e=>alert("Database error: "+e.message));
+
+function put(store,data){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(store,"readwrite");
+  const req=tx.objectStore(store).put(data);
+  req.onsuccess=()=>resolve();
+  req.onerror=()=>reject(req.error);
+ });
 }
-function drawPPG(){
- const w=ppg.width,h=ppg.height;drawGrid(pctx,w,h);
- const view=samples.slice(-180);
- if(view.length<2)return;
- const vals=view.map(s=>s.v),lo=Math.min(...vals),hi=Math.max(...vals),span=Math.max(1,hi-lo);
- pctx.strokeStyle="#46d7a5";pctx.lineWidth=2;pctx.beginPath();
- view.forEach((s,i)=>{const x=i/(view.length-1)*w,y=h-12-((s.v-lo)/span)*(h-24);if(i===0)pctx.moveTo(x,y);else pctx.lineTo(x,y);});
- pctx.stroke();
+
+function getAll(store){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(store,"readonly");
+  const req=tx.objectStore(store).getAll();
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
 }
-function drawRR(){
- const w=rrCanvas.width,h=rrCanvas.height;drawGrid(rctx,w,h);
- const view=intervals.slice(-80);if(!view.length)return;
- const lo=400,hi=1600;
- rctx.strokeStyle="#7db5ff";rctx.fillStyle="#7db5ff";rctx.lineWidth=2;
- rctx.beginPath();
- view.forEach((v,i)=>{const x=12+i/Math.max(1,view.length-1)*(w-24),y=h-12-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(h-24);if(i===0)rctx.moveTo(x,y);else rctx.lineTo(x,y);rctx.fillRect(x-2,y-2,4,4);});
- rctx.stroke();
+
+// PARTICIPANT
+async function saveParticipant(){
+ const id=$("pid").value.trim();
+ if(!id)return alert("Enter participant ID");
+ await put("participants",{
+  id,
+  name:$("pname").value,
+  age:$("age").value,
+  sex:$("sex").value
+ });
+ alert("Participant saved on this device");
+ refreshRecords();
 }
-function setQuality(level,text){
- const el=$("quality");el.textContent="Signal: "+text;el.className="pill "+(level==="good"?"good":level==="fair"?"fair":level==="poor"?"poor":"");
-}
-function estimateQuality(){
- if(samples.length<30){setQuality("","warming up");return;}
- const recent=samples.slice(-80).map(s=>s.v);
- const mean=recent.reduce((a,b)=>a+b,0)/recent.length;
- const sd=Math.sqrt(recent.reduce((a,b)=>a+(b-mean)**2,0)/recent.length);
- // This is only a rough signal-variation indicator, not a validated PPG quality index.
- if(sd>2.0&&sd<45)setQuality("good","usable variation");
- else if(sd>0.8)setQuality("fair","check finger / movement");
- else setQuality("poor","weak or flat signal");
-}
-function median(a){const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0;}
-function processFrame(now){
- if(!recording)return;
- if(now-lastFrame>=SAMPLE_MS && video.readyState>=2){
-  const c=document.createElement("canvas");c.width=24;c.height=24;const cx=c.getContext("2d",{willReadFrequently:true});
-  cx.drawImage(video,0,0,24,24);const px=cx.getImageData(0,0,24,24).data;
-  let red=0,n=0;for(let i=0;i<px.length;i+=4){red+=px[i];n++;}
-  const val=red/n;samples.push({t:now,v:val});
-  if(samples.length>2000)samples.shift();
-  drawPPG();estimateQuality();
-  // Peak detector: local maximum above an adaptive recent baseline.
-  // Requires a minimum 350 ms refractory interval; final review/filtering remains necessary.
-  if(samples.length>=7){
-   const a=samples.slice(-7),center=a[3];
-   const local=a.map(x=>x.v),base=median(local);
-   const isPeak=center.v>=a[2].v && center.v>a[4].v && center.v>base+0.15;
-   if(isPeak && center.t-lastAcceptedPeak>=350){
-    if(lastAcceptedPeak>-Infinity){
-     const dt=center.t-lastAcceptedPeak;
-     if(dt>=300&&dt<=2000){pulseTimes.push(center.t);intervals.push(dt);drawRR();}
-    }else pulseTimes.push(center.t);
-    lastAcceptedPeak=center.t;
-   }
-  }
-  lastFrame=now;
- }
- const elapsed=performance.now()-startedAt,remaining=Math.max(0,DURATION_MS-elapsed);
- $("timer").textContent=`${String(Math.floor(remaining/60000)).padStart(2,"0")}:${String(Math.floor((remaining%60000)/1000)).padStart(2,"0")}`;
- if(remaining<=0){finishRecording();return;}
- raf=requestAnimationFrame(processFrame);
-}
-async function startRecording(){
- const pid=$("pid").value.trim();if(!pid){alert("Enter a participant ID first.");$("pid").focus();return;}
- if(!navigator.mediaDevices?.getUserMedia){alert("Camera access requires HTTPS in a supported browser.");return;}
+
+// CAMERA AND TORCH
+async function startPPG(){
+ if(!db)return alert("Database loading");
+ if(!$("pid").value.trim())
+  return alert("Enter participant ID");
+
+ if(!navigator.mediaDevices?.getUserMedia)
+  return alert("Camera access requires HTTPS and a supported browser");
+
  try{
-  $("startBtn").disabled=true;$("message").textContent="Requesting camera access…";
-  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}}});
-  video.srcObject=stream;await video.play();track=stream.getVideoTracks()[0];
-  let torch=false;
-  try{const caps=track.getCapabilities?.();if(caps?.torch){await track.applyConstraints({advanced:[{torch:true}]});torch=true;}}catch(e){console.warn("Torch could not be enabled",e);}
-  samples=[];pulseTimes=[];intervals=[];lastAcceptedPeak=-Infinity;lastFrame=0;startedAt=performance.now();recording=true;
-  $("cameraStatus").textContent=torch?"Camera + flash active":"Camera active (flash unsupported)";
-  $("cameraStatus").className="pill good";$("stopBtn").disabled=false;
-  $("message").textContent="Recording. Keep your fingertip steady over the camera and flash. Avoid pressure and movement.";
+  stream=await navigator.mediaDevices.getUserMedia({
+   audio:false,
+   video:{
+    facingMode:{ideal:"environment"},
+    width:{ideal:640},
+    height:{ideal:480},
+    frameRate:{ideal:30}
+   }
+  });
+
+  video.srcObject=stream;
+  await video.play();
+  track=stream.getVideoTracks()[0];
+
+  // Attempt flashlight activation
+  try{
+   if(track.getCapabilities?.().torch){
+    await track.applyConstraints({
+     advanced:[{torch:true}]
+    });
+   }
+  }catch(e){
+   console.log("Torch not supported",e);
+  }
+
+  samples=[];
+  beats=[];
+  intervals=[];
+  lastPeak=0;
+  lastSample=0;
+  previousValue=null;
+  candidate=null;
+  currentResult=null;
+  running=true;
+
+  $("startBtn").disabled=true;
+  $("quality").textContent="Acquiring signal";
   raf=requestAnimationFrame(processFrame);
- }catch(err){
-  $("startBtn").disabled=false;$("cameraStatus").textContent="Camera unavailable";$("cameraStatus").className="pill poor";
-  $("message").textContent="Camera error: "+err.message+". Use HTTPS and allow camera permission.";
-  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+
+ }catch(e){
+  alert("Camera error: "+e.message+
+  ". Open your GitHub Pages HTTPS address and allow camera permission.");
  }
 }
-async function finishRecording(){
- if(!recording)return;recording=false;cancelAnimationFrame(raf);$("stopBtn").disabled=true;$("startBtn").disabled=false;
- if(track){try{await track.applyConstraints({advanced:[{torch:false}]});}catch(e){}}
- if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;track=null;video.srcObject=null;
- $("cameraStatus").textContent="Recording ended";$("cameraStatus").className="pill";
- const clean=cleanIntervals(intervals);
- if(clean.length<10){$("message").textContent=`Recording ended, but only ${clean.length} usable intervals were found. Check signal placement and repeat.`;return;}
- const result=calculate(clean);
- displayResult(result);
- const row={participantID:$("pid").value.trim(),age:$("age").value||"",notes:$("notes").value||"",date:new Date().toISOString(),durationSeconds:Math.round((performance.now()-startedAt)/1000),...result,intervalsMs:clean,rawDetectedIntervalsMs:intervals};
- try{await dbAdd(row);$("message").textContent="Results calculated and saved on this phone.";await renderRecords();}
- catch(e){$("message").textContent="Could not save record: "+e.message;}
+
+// FRAME PROCESSING
+function processFrame(now){
+ if(!running)return;
+ raf=requestAnimationFrame(processFrame);
+
+ if(now-lastSample<33)return;
+ lastSample=now;
+
+ if(video.readyState<2)return;
+
+ const c=document.createElement("canvas");
+ c.width=48;c.height=48;
+ const ctx=c.getContext("2d",{willReadFrequently:true});
+ ctx.drawImage(video,0,0,48,48);
+
+ const data=ctx.getImageData(0,0,48,48).data;
+ let red=0,clipped=0;
+ const count=data.length/4;
+
+ for(let i=0;i<data.length;i+=4){
+  red+=data[i];
+  if(data[i]>250)clipped++;
+ }
+ red/=count;
+ const clipRatio=clipped/count;
+
+ samples.push({t:now,v:red});
+ if(samples.length>180)samples.shift();
+
+ drawWave();
+
+ if(samples.length<60)return;
+
+ // Remove slow baseline variation.
+ const recent=samples.slice(-60);
+ const baseline=recent.reduce((a,b)=>a+b.v,0)/recent.length;
+ const detrended=recent.map(s=>s.v-baseline);
+ const min=Math.min(...detrended);
+ const max=Math.max(...detrended);
+ const amplitude=max-min;
+
+ const signalGood=amplitude>1.5 &&
+  amplitude<80 && clipRatio<0.15;
+
+ $("quality").textContent=signalGood?
+  "Signal detected - quality not yet validated":
+  "Poor signal - adjust finger";
+
+ $("quality").style.color=signalGood?"#45d6b0":"orange";
+
+ if(!signalGood)return;
+
+ const threshold=(min+max)/2;
+ const index=detrended.length-2;
+ const value=detrended[index];
+ const next=detrended[index+1];
+ const peakTime=recent[index].t;
+
+ // Rising-to-falling local maximum detection.
+ if(previousValue!==null &&
+    previousValue>value &&
+    previousValue>=next &&
+    previousValue>threshold){
+  // Previous sample was a local maximum.
+  detectBeat(recent[index-1]?.t || peakTime);
+ }
+
+ previousValue=value;
 }
-function cleanIntervals(raw){
- // Conservative range filter only. This does NOT reliably identify ectopic beats or correct missed detections.
- return raw.filter(x=>Number.isFinite(x)&&x>=300&&x<=2000);
+
+function detectBeat(t){
+ if(lastPeak===0){
+  lastPeak=t;
+  beats.push(t);
+  updateCounts();
+  return;
+ }
+
+ const interval=t-lastPeak;
+
+ // Physiological plausibility screening.
+ if(interval<300 || interval>2000)return;
+
+ // Reject grossly different intervals relative to recent median.
+ const recent=intervals.slice(-7);
+ if(recent.length>=3){
+  const sorted=[...recent].sort((a,b)=>a-b);
+  const median=sorted[Math.floor(sorted.length/2)];
+  if(interval<median*0.70 || interval>median*1.30){
+   lastPeak=t;
+   beats.push(t);
+   updateCounts();
+   return;
+  }
+ }
+
+ intervals.push(interval);
+ lastPeak=t;
+ beats.push(t);
+ updateCounts();
 }
-function calculate(rr){
- const n=rr.length,mean=rr.reduce((a,b)=>a+b,0)/n;
- const sdnn=Math.sqrt(rr.reduce((s,x)=>s+(x-mean)**2,0)/(n-1));
- const diffs=rr.slice(1).map((x,i)=>x-rr[i]);
- const rmssd=Math.sqrt(diffs.reduce((s,x)=>s+x*x,0)/diffs.length);
- const pnn50=100*diffs.filter(x=>Math.abs(x)>50).length/diffs.length;
- const mxdmn=Math.max(...rr)-Math.min(...rr);
- const bins={};rr.forEach(x=>{const b=Math.floor(x/50)*50;bins[b]=(bins[b]||0)+1;});
- const modal=Object.keys(bins).sort((a,b)=>bins[b]-bins[a]||Number(a)-Number(b))[0];
- const mo=Number(modal)+25;
- return {meanRR:mean,SDNN:sdnn,RMSSD:rmssd,pNN50:pnn50,MxDMn:mxdmn,Mo:mo,HeartRate:60000/mean,validIntervals:n};
+
+function updateCounts(){
+ $("beatCount").textContent=beats.length;
+ $("cleanCount").textContent=intervals.length;
+
+ if(intervals.length){
+  const mean=intervals.reduce((a,b)=>a+b,0)/intervals.length;
+  $("liveHR").textContent=(60000/mean).toFixed(1);
+ }
+ drawRR();
+
+ if(beats.length>=300){
+  stopPPG();
+  if(intervals.length>280){
+   calculateHRV();
+   alert("300 beats acquired. HRV results calculated.");
+  }else{
+   alert("300 beats acquired, but insufficient clean intervals. Please repeat the measurement.");
+  }
+ }
 }
-function fmt(x,d=2){return Number.isFinite(x)?x.toFixed(d):"--";}
-function displayResult(r){
- $("meanRR").textContent=fmt(r.meanRR)+" ms";$("sdnn").textContent=fmt(r.SDNN)+" ms";
- $("rmssd").textContent=fmt(r.RMSSD)+" ms";$("pnn50").textContent=fmt(r.pNN50)+" %";
- $("mxdmn").textContent=fmt(r.MxDMn)+" ms";$("mo").textContent=fmt(r.Mo)+" ms";
- $("hr").textContent=fmt(r.HeartRate)+" bpm";$("nIntervals").textContent=r.validIntervals;
-}
-async function renderRecords(){
- const records=await dbAll(),root=$("records");root.replaceChildren();
- if(!records.length){root.innerHTML='<p class="note">No saved participants yet.</p>';return;}
- records.sort((a,b)=>b.id-a.id);
- records.forEach(r=>{
-  const box=document.createElement("div");box.className="record";
-  const title=document.createElement("strong");title.textContent=r.participantID;
-  const detail=document.createElement("small");detail.textContent=new Date(r.date).toLocaleString()+" · HR "+fmt(r.HeartRate,1)+" bpm · SDNN "+fmt(r.SDNN,1)+" ms";
-  const btn=document.createElement("button");btn.className="secondary";btn.textContent="Delete this record";
-  btn.addEventListener("click",async()=>{if(confirm("Delete record for "+r.participantID+"?")){await dbDelete(r.id);await renderRecords();}});
-  box.append(title,detail,btn);root.append(box);
+
+// WAVEFORM
+function drawWave(){
+ wc.clearRect(0,0,600,150);
+ if(samples.length<2)return;
+
+ const vals=samples.map(s=>s.v);
+ const min=Math.min(...vals),max=Math.max(...vals);
+ wc.beginPath();
+
+ samples.forEach((s,i)=>{
+  const x=i/(samples.length-1)*600;
+  const y=135-(s.v-min)/(max-min||1)*110;
+  if(i===0)wc.moveTo(x,y);
+  else wc.lineTo(x,y);
  });
+
+ wc.strokeStyle="#45d6b0";
+ wc.lineWidth=2;
+ wc.stroke();
 }
-function exportExcel(){
- dbAll().then(records=>{
-  if(!records.length){alert("No participant records to export.");return;}
-  if(!window.XLSX){alert("Excel export library could not load. Connect to the internet, reload this page, then export. Your saved records remain on this phone.");return;}
-  const wb=XLSX.utils.book_new();
-  const used=new Set();
-  records.forEach((r,i)=>{
-   let name=(r.participantID||("Participant_"+(i+1))).replace(/[\\/?*\[\]:]/g,"_").slice(0,25)||("Participant_"+(i+1));
-   let unique=name,k=1;while(used.has(unique))unique=(name.slice(0,22)+"_"+k++);
-   used.add(unique);
-   const rows=[
-    ["Mobile HRV Analyzer – Camera PPG (research prototype)",""],
-    ["Participant ID",r.participantID],["Age",r.age],["Notes",r.notes],["Date/time",new Date(r.date).toLocaleString()],
-    ["Recording duration (seconds)",r.durationSeconds],
-    ["Parameter","Value","Unit"],
-    ["Mean pulse-to-pulse interval",r.meanRR,"ms"],["SDNN",r.SDNN,"ms"],["RMSSD",r.RMSSD,"ms"],
-    ["pNN50",r.pNN50,"%"],["MxDMn",r.MxDMn,"ms"],["Mo (50 ms histogram-bin midpoint)",r.Mo,"ms"],
-    ["Mean heart rate",r.HeartRate,"bpm"],["Valid pulse intervals",r.validIntervals,"count"],
-    [],["Pulse-to-pulse intervals","Interval number","Unit"],
-    ...(r.intervalsMs||[]).map((v,j)=>[v,j+1,"ms"])
-   ];
-   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),unique);
-  });
-  XLSX.writeFile(wb,"Mobile_HRV_Participant_Results.xlsx");
- }).catch(e=>alert("Export failed: "+e.message));
-}
-function downloadBackup(){
- dbAll().then(records=>{
-  const blob=new Blob([JSON.stringify({app:"Mobile HRV Analyzer",exportedAt:new Date().toISOString(),records},null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Mobile_HRV_Local_Backup.json";a.click();URL.revokeObjectURL(url);
+
+// INTERVAL GRAPH
+function drawRR(){
+ rc.clearRect(0,0,600,150);
+ if(intervals.length<2)return;
+
+ const min=Math.min(...intervals);
+ const max=Math.max(...intervals);
+ rc.beginPath();
+
+ intervals.forEach((v,i)=>{
+  const x=i/(intervals.length-1)*600;
+  const y=135-(v-min)/(max-min||1)*110;
+  if(i===0)rc.moveTo(x,y);
+  else rc.lineTo(x,y);
  });
+
+ rc.strokeStyle="#4db6ff";
+ rc.lineWidth=2;
+ rc.stroke();
 }
-$("startBtn").addEventListener("click",startRecording);
-$("stopBtn").addEventListener("click",finishRecording);
-$("exportBtn").addEventListener("click",exportExcel);
-$("backupBtn").addEventListener("click",downloadBackup);
-(async()=>{try{await openDB();await renderRecords();}catch(e){$("message").textContent="Local database unavailable: "+e.message;}})();
+
+// HRV CALCULATIONS
+function calculateHRV(){
+ const x=intervals;
+ const n=x.length;
+
+ if(n<=280){
+  alert("More than 280 clean intervals required");
+  return;
+ }
+
+ const mean=x.reduce((a,b)=>a+b,0)/n;
+
+ const sdnn=Math.sqrt(
+  x.reduce((a,b)=>a+(b-mean)**2,0)/(n-1)
+ );
+
+ let sumSquares=0,nn50=0;
+ for(let i=1;i<n;i++){
+  const d=x[i]-x[i-1];
+  sumSquares+=d*d;
+  if(Math.abs(d)>50)nn50++;
+ }
+
+ const rmssd=Math.sqrt(sumSquares/(n-1));
+ const pnn50=nn50/(n-1)*100;
+ const mxdmn=Math.max(...x)-Math.min(...x);
+
+ // 50-ms histogram bins
+ const bins={};
+ x.forEach(v=>{
+  const b=Math.floor(v/50)*50;
+  bins[b]=(bins[b]||0)+1;
+ });
+
+ const modaBin=Number(
+  Object.keys(bins).sort((a,b)=>bins[b]-bins[a])[0]
+ );
+ const moda=modaBin+25;
+
+ currentResult={
+  meanRR:mean,
+  SDNN:sdnn,
+  RMSSD:rmssd,
+  pNN50:pnn50,
+  MxDMn:mxdmn,
+  MODA:moda,
+  HR:60000/mean,
+  cleanIntervals:n,
+  detectedBeats:beats.length,
+  intervals:[...intervals],
+  rawSamples:[...samples]
+ };
+
+ const rows=[
+  ["Mean RR / PPI",mean.toFixed(2)+" ms"],
+  ["SDNN",sdnn.toFixed(2)+" ms"],
+  ["RMSSD",rmssd.toFixed(2)+" ms"],
+  ["pNN50",pnn50.toFixed(2)+" %"],
+  ["MxDMn",mxdmn.toFixed(2)+" ms"],
+  ["MODA",moda+" ms"],
+  ["Heart Rate",(60000/mean).toFixed(2)+" BPM"]
+ ];
+
+ $("results").innerHTML=rows.map(r=>
+  `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`
+ ).join("");
+}
+
+// STOP
+function stopPPG(){
+ running=false;
+ if(raf)cancelAnimationFrame(raf);
+
+ if(track){
+  try{
+   track.applyConstraints({advanced:[{torch:false}]});
+  }catch(e){}
+ }
+ if(stream){
+  stream.getTracks().forEach(t=>t.stop());
+ }
+ stream=null;
+ track=null;
+ $("startBtn").disabled=false;
+ $("quality").textContent="Stopped";
+}
+
+// SAVE RESULTS
+async function saveResults(){
+ if(!currentResult)return alert("Complete a valid measurement first");
+
+ const id=$("pid").value.trim();
+ if(!id)return alert("Enter participant ID");
+
+ const record={
+  recordId:id+"_"+Date.now(),
+  participantId:id,
+  name:$("pname").value,
+  age:$("age").value,
+  sex:$("sex").value,
+  date:new Date().toISOString(),
+  ...currentResult
+ };
+
+ await put("results",record);
+ alert("Results saved on this device");
+ refreshRecords();
+}
+
+// DATABASE LIST
+async function refreshRecords(){
+ if(!db)return;
+ const records=await getAll("results");
+
+ $("records").innerHTML=records.map(r=>
+  `<p>${escapeHTML(r.participantId)} -
+  ${escapeHTML(r.name||"")} -
+  ${r.cleanIntervals} intervals</p>`
+ ).join("")||"No participant results saved.";
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+// EXCEL EXPORT
+async function exportExcel(){
+ if(!db)return;
+ if(!window.XLSX)return alert("Excel library unavailable. Check internet.");
+
+ const records=await getAll("results");
+ if(!records.length)return alert("No saved results");
+
+ const wb=XLSX.utils.book_new();
+
+ const summary=records.map(r=>({
+  "Participant ID":r.participantId,
+  "Name":r.name,
+  "Age":r.age,
+  "Sex":r.sex,
+  "Date":r.date,
+  "Mean PPI (ms)":r.meanRR,
+  "SDNN (ms)":r.SDNN,
+  "RMSSD (ms)":r.RMSSD,
+  "pNN50 (%)":r.pNN50,
+  "MxDMn (ms)":r.MxDMn,
+  "MODA (ms)":r.MODA,
+  "Heart Rate (BPM)":r.HR,
+  "Clean intervals":r.cleanIntervals
+ }));
+
+ XLSX.utils.book_append_sheet(
+  wb,XLSX.utils.json_to_sheet(summary),
+  "All Participants"
+ );
+
+ records.forEach((r,i)=>{
+  const rows=[
+   ["PPG HRV PARTICIPANT REPORT"],
+   ["Participant ID",r.participantId],
+   ["Name",r.name],
+   ["Age",r.age],
+   ["Sex",r.sex],
+   ["Date",r.date],
+   [],
+   ["Parameter","Value"],
+   ["Mean PPI (ms)",r.meanRR],
+   ["SDNN (ms)",r.SDNN],
+   ["RMSSD (ms)",r.RMSSD],
+   ["pNN50 (%)",r.pNN50],
+   ["MxDMn (ms)",r.MxDMn],
+   ["MODA (ms)",r.MODA],
+   ["Heart Rate (BPM)",r.HR],
+   ["Clean intervals",r.cleanIntervals],
+   [],
+   ["Interval number","PPI (ms)"]
+  ];
+
+  r.intervals.forEach((v,j)=>rows.push([j+1,v]));
+
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  const sheetName=("P"+(i+1)+"_"+r.participantId)
+   .replace(/[\\/*?:[\]]/g,"_").slice(0,31);
+
+  XLSX.utils.book_append_sheet(wb,ws,sheetName);
+ });
+
+ XLSX.writeFile(wb,"PPG_HRV_Research_Results.xlsx");
+}
 </script>
 </body>
 </html>
